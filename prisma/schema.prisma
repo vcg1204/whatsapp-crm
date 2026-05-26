@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Lead {
+  id             String   @id @default(cuid())
+  name           String
+  phone          String    @unique
+  status         String
+  stage          String
+  priority       String
+  source         String?
+  assignedAgent  String?
+  expectedValue  Float?
+  notes          String?
+  aiSummary      String?
+  conversations  Conversation[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("agent")
+  createdAt DateTime @default(now())
+}
+
+model Conversation {
+  id         String   @id @default(cuid())
+  leadId     String
+  sender     String
+  message    String
+  createdAt  DateTime @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id])
+}
